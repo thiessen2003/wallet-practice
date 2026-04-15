@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: issuance
+  namespace: credvault
+  labels:
+    app.kubernetes.io/name: issuance
+    app.kubernetes.io/part-of: credvault
+    app.kubernetes.io/version: "0.1.0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: issuance
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: issuance
+        app.kubernetes.io/part-of: credvault
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: issuance
+          image: credvault/issuance:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          env:
+            - name: GRPC_PORT
+              value: "50051"
+            - name: LOG_LEVEL
+              value: "info"
+          livenessProbe:
+            grpc:
+              port: 50051
+              service: ""
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            grpc:
+              port: 50051
+              service: "credvault.issuance.v1.IssuanceService"
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

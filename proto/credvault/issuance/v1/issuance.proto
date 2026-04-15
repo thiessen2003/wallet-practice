@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package credvault.issuance.v1;
+
+option go_package = "github.com/gabrielthiessen/credvault/gen/go/credvault/issuance/v1;issuancev1";
+
+import "credvault/common/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+service IssuanceService {
+  // IssueCredential creates, signs, and persists a new credential.
+  rpc IssueCredential(IssueCredentialRequest) returns (IssueCredentialResponse);
+
+  // GetCredential fetches a single credential by ID.
+  rpc GetCredential(GetCredentialRequest) returns (GetCredentialResponse);
+
+  // RevokeCredential marks a credential as revoked.
+  rpc RevokeCredential(RevokeCredentialRequest) returns (RevokeCredentialResponse);
+
+  // ListCredentials returns credentials for a subject, paginated.
+  rpc ListCredentials(ListCredentialsRequest) returns (ListCredentialsResponse);
+}
+
+message IssueCredentialRequest {
+  string subject_id = 1;
+  string credential_type = 2;
+  map<string, string> claims = 3;
+  google.protobuf.Timestamp expires_at = 4; // optional; server sets default if zero
+}
+
+message IssueCredentialResponse {
+  credvault.common.v1.Credential credential = 1;
+}
+
+message GetCredentialRequest {
+  string credential_id = 1;
+}
+
+message GetCredentialResponse {
+  credvault.common.v1.Credential credential = 1;
+}
+
+message RevokeCredentialRequest {
+  string credential_id = 1;
+  string reason = 2;
+}
+
+message RevokeCredentialResponse {
+  credvault.common.v1.Credential credential = 1; // updated credential with revoked_at set
+}
+
+message ListCredentialsRequest {
+  string subject_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListCredentialsResponse {
+  repeated credvault.common.v1.Credential credentials = 1;
+  string next_page_token = 2;
+}

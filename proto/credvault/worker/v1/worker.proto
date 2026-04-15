@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package credvault.worker.v1;
+
+option go_package = "github.com/gabrielthiessen/credvault/gen/go/credvault/worker/v1;workerv1";
+
+import "google/protobuf/timestamp.proto";
+
+service WorkerService {
+  // EnqueueJob submits an async job to the Redis-backed queue.
+  rpc EnqueueJob(EnqueueJobRequest) returns (EnqueueJobResponse);
+
+  // GetJobStatus queries the current state of a job.
+  rpc GetJobStatus(GetJobStatusRequest) returns (GetJobStatusResponse);
+}
+
+enum JobType {
+  JOB_TYPE_UNSPECIFIED = 0;
+  JOB_TYPE_CREDENTIAL_EXPIRY_NOTIFICATION = 1;
+  JOB_TYPE_BULK_REVOCATION = 2;
+  JOB_TYPE_AUDIT_LOG_FLUSH = 3;
+}
+
+enum JobStatus {
+  JOB_STATUS_UNSPECIFIED = 0;
+  JOB_STATUS_PENDING = 1;
+  JOB_STATUS_ACTIVE = 2;
+  JOB_STATUS_COMPLETED = 3;
+  JOB_STATUS_FAILED = 4;
+  JOB_STATUS_RETRY = 5;
+}
+
+message EnqueueJobRequest {
+  JobType job_type = 1;
+  bytes payload = 2;                           // JSON-encoded job-specific payload
+  google.protobuf.Timestamp process_at = 3;   // scheduled time; zero = immediate
+  int32 max_retry = 4;                         // 0 defaults to asynq global default
+}
+
+message EnqueueJobResponse {
+  string job_id = 1;
+  JobStatus status = 2;
+}
+
+message GetJobStatusRequest {
+  string job_id = 1;
+}
+
+message GetJobStatusResponse {
+  string job_id = 1;
+  JobStatus status = 2;
+  string error_message = 3;
+  google.protobuf.Timestamp enqueued_at = 4;
+  google.protobuf.Timestamp processed_at = 5;
+}

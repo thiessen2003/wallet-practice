@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: issuance
+  namespace: credvault
+  labels:
+    app.kubernetes.io/name: issuance
+    app.kubernetes.io/part-of: credvault
+spec:
+  selector:
+    app.kubernetes.io/name: issuance
+  ports:
+    - name: grpc
+      port: 50051
+      targetPort: grpc
+      protocol: TCP
+  type: ClusterIP

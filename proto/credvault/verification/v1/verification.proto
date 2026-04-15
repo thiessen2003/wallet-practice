@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package credvault.verification.v1;
+
+option go_package = "github.com/gabrielthiessen/credvault/gen/go/credvault/verification/v1;verificationv1";
+
+import "credvault/common/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+service VerificationService {
+  // VerifyCredential validates signature, expiry, and revocation status.
+  rpc VerifyCredential(VerifyCredentialRequest) returns (VerifyCredentialResponse);
+
+  // BatchVerifyCredentials verifies multiple credentials in one call.
+  rpc BatchVerifyCredentials(BatchVerifyCredentialsRequest) returns (BatchVerifyCredentialsResponse);
+}
+
+enum VerificationResult {
+  VERIFICATION_RESULT_UNSPECIFIED = 0;
+  VERIFICATION_RESULT_VALID = 1;
+  VERIFICATION_RESULT_INVALID_SIGNATURE = 2;
+  VERIFICATION_RESULT_EXPIRED = 3;
+  VERIFICATION_RESULT_REVOKED = 4;
+  VERIFICATION_RESULT_NOT_FOUND = 5;
+}
+
+message VerifyCredentialRequest {
+  // Either credential_id (lookup by ID) or jwt (verify raw token) must be set.
+  oneof credential_ref {
+    string credential_id = 1;
+    string jwt = 2;
+  }
+  google.protobuf.Timestamp verify_at = 3; // defaults to now if zero; useful for audit
+}
+
+message VerifyCredentialResponse {
+  VerificationResult result = 1;
+  credvault.common.v1.Credential credential = 2; // populated on VALID
+  string failure_reason = 3;                     // human-readable detail on failure
+}
+
+message BatchVerifyCredentialsRequest {
+  repeated VerifyCredentialRequest requests = 1;
+}
+
+message BatchVerifyCredentialsResponse {
+  repeated VerifyCredentialResponse responses = 1;
+}

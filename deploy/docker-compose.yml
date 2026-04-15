@@ -1,0 +1,58 @@
+version: "3.9"
+
+# Local dev convenience — builds and wires all four services without Kubernetes.
+# Run: docker compose up --build
+# Note: images must already be built with `make docker-build` or built inline here.
+
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: services/gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      HTTP_PORT: "8080"
+      LOG_FORMAT: "text"
+      LOG_LEVEL: "debug"
+      ISSUANCE_ADDR: "issuance:50051"
+      VERIFICATION_ADDR: "verification:50052"
+      WORKER_ADDR: "worker:50053"
+    depends_on:
+      - issuance
+      - verification
+      - worker
+
+  issuance:
+    build:
+      context: ..
+      dockerfile: services/issuance/Dockerfile
+    ports:
+      - "50051:50051"
+    environment:
+      GRPC_PORT: "50051"
+      LOG_FORMAT: "text"
+      LOG_LEVEL: "debug"
+
+  verification:
+    build:
+      context: ..
+      dockerfile: services/verification/Dockerfile
+    ports:
+      - "50052:50052"
+    environment:
+      GRPC_PORT: "50052"
+      LOG_FORMAT: "text"
+      LOG_LEVEL: "debug"
+      ISSUANCE_ADDR: "issuance:50051"
+
+  worker:
+    build:
+      context: ..
+      dockerfile: services/worker/Dockerfile
+    ports:
+      - "50053:50053"
+    environment:
+      GRPC_PORT: "50053"
+      LOG_FORMAT: "text"
+      LOG_LEVEL: "debug"

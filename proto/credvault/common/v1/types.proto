@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package credvault.common.v1;
+
+option go_package = "github.com/gabrielthiessen/credvault/gen/go/credvault/common/v1;commonv1";
+
+import "google/protobuf/timestamp.proto";
+
+// CredentialStatus represents the lifecycle state of a credential.
+enum CredentialStatus {
+  CREDENTIAL_STATUS_UNSPECIFIED = 0;
+  CREDENTIAL_STATUS_ACTIVE = 1;
+  CREDENTIAL_STATUS_REVOKED = 2;
+  CREDENTIAL_STATUS_EXPIRED = 3;
+}
+
+// Credential is the canonical wire representation of an issued credential.
+message Credential {
+  string id = 1;                               // UUIDv7
+  string subject_id = 2;                      // opaque subject identifier
+  string issuer_id = 3;                        // issuing entity
+  string credential_type = 4;                  // e.g. "EmploymentCredential"
+  map<string, string> claims = 5;
+  CredentialStatus status = 6;
+  string jwt = 7;                              // signed JWT, populated on issuance
+  google.protobuf.Timestamp issued_at = 8;
+  google.protobuf.Timestamp expires_at = 9;
+  google.protobuf.Timestamp revoked_at = 10;  // zero if not revoked
+}
+
+// Error carries structured error context for inter-service use.
+message Error {
+  string code = 1;
+  string message = 2;
+  map<string, string> details = 3;
+}
